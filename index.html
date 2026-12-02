@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Respiración con apnea</title>
+<meta name="theme-color" content="#0f2d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmado, pocas palabras, mucho aire.
+   IDEA: un pulmón/ola que se llena y se vacía; el temporizador es el propio dibujo.
+   PICTURE: círculo grande que crece al inspirar, se queda lleno con un anillo que se vacía en la apnea, y baja al espirar.
+   COLOUR and TYPE: agua profunda al anochecer + aguamarina; coral solo para la apnea. Figtree.
+   LAYOUT: título pequeño, círculo arriba, estado y botones debajo, ajustes plegados al final. */
+:root{color-scheme:light dark;
+--bg:light-dark(#dfeceb,#0b1f22);--ink:light-dark(#0f2d2e,#e2f0ee);--soft:light-dark(#4d6b6b,#9ab9b5);
+--card:light-dark(#f3f8f7,#122c30);--line:light-dark(#bcd3d0,#24464a);
+--a1:light-dark(#3fa596,#4fc0ae);--a2:light-dark(#1f6f73,#1c5c63);--hold:#e7735b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:calc(clamp(20px,4vw,40px) + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+h1{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:700;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.stage{position:relative;aspect-ratio:1;width:min(100%,420px);margin:0 auto}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.orb{position:absolute;inset:12%;border-radius:50%;
+background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--a1) 55%,white),var(--a1) 45%,var(--a2));
+box-shadow:0 20px 50px -18px var(--a2),inset 0 -12px 30px -10px rgba(0,0,0,.25);
+transform:scale(.55);transition:background .6s}
+.orb.hold{background:radial-gradient(circle at 35% 30%,#f6b8a8,var(--hold) 50%,#a9452f)}
+.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+.ph{font-size:20px;font-weight:700;line-height:1.15;max-width:12em;margin:0 auto}
+.num{font-size:clamp(48px,14vw,72px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.idle .center{color:var(--ink);text-shadow:none}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--soft);margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--a1)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:0 0 6px}
+.seg button{border:0;background:transparent;min-height:44px;font-size:15px;padding:0 8px}
+.seg button[aria-pressed=true]{background:var(--a2);color:#fff}
+.mnote{font-size:14px;color:var(--soft);margin:0 0 14px;min-height:1.5em}
+.ctl{display:flex;gap:10px;margin:18px 0}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 18px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a1);outline-offset:2px}
+#go{flex:1;background:var(--a2);border-color:var(--a2);color:#fff;font-size:18px}
+.note{font-size:14px;color:var(--soft);margin:6px 0 18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.presets button{min-height:44px;font-weight:500;font-size:15px;padding:0 14px}
+.presets button[aria-pressed=true]{border-color:var(--a1);box-shadow:inset 0 0 0 1px var(--a1)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;padding-bottom:14px}
+label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.chk{display:flex;align-items:center;gap:10px;grid-column:1/-1;color:var(--ink);font-size:15px}
+.chk input{width:22px;min-height:22px}
+.sum{grid-column:1/-1;font-size:15px;color:var(--ink);margin:0}
+@media(prefers-reduced-motion:reduce){.orb{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Respiración con apnea</h1>
+<p class="sub" id="sub">Relajación · 7 min</p>
+<div class="seg" id="mode" role="group" aria-label="Modo de apnea">
+  <button type="button" data-m="full" aria-pressed="true">Pulmones llenos</button>
+  <button type="button" data-m="empty" aria-pressed="false">Pulmones vacíos</button>
+</div>
+<p class="mnote" id="mnote"></p>
+
+<div class="stage idle" id="stage">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="47" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="var(--hold)" stroke-width="2.4" stroke-linecap="round"
+      transform="rotate(-90 50 50)" stroke-dasharray="295.3" stroke-dashoffset="295.3"/>
+  </svg>
+  <div class="orb" id="orb"></div>
+  <div class="center" aria-live="polite"><div class="ph" id="ph">Pulsa empezar</div><div class="num" id="num"></div></div>
+</div>
+
+<div class="meta"><span id="cyc">Ciclo 0 de 0</span><span id="clock">0:00 / 0:00</span></div>
+<div class="bar"><i id="prog"></i></div>
+
+<div class="ctl">
+  <button id="go">Empezar</button>
+  <button id="reset">Reiniciar</button>
+</div>
+<p class="note">Siempre sentado o tumbado, nunca en el agua ni conduciendo. Si notas mareo o ganas fuertes de respirar, suelta el aire y respira normal.</p>
+
+<details id="cfg">
+  <summary>Ajustes</summary>
+  <div class="presets" id="presets"></div>
+  <div class="grid">
+    <label>Inspirar (s)<input id="inh" type="number" min="2" max="10" step="1" inputmode="numeric"></label>
+    <label>Espirar (s)<input id="exh" type="number" min="2" max="12" step="1" inputmode="numeric"></label>
+    <label>Respiraciones por ciclo<input id="br" type="number" min="1" max="10" step="1" inputmode="numeric"></label>
+    <label>Apnea (s, 0 = sin apnea)<input id="hold" type="number" min="0" max="60" step="1" inputmode="numeric"></label>
+    <label>Duración total (min)<input id="tot" type="number" min="1" max="30" step="1" inputmode="numeric"></label>
+    <span></span>
+    <label class="chk"><input id="snd" type="checkbox"> Sonido suave al cambiar de fase</label>
+    <p class="sum" id="sum"></p>
+  </div>
+</details>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PRESETS=[
+  {n:'Relajación',inh:4,exh:6,br:4,hold:15,tot:7},
+  {n:'Tu versión original',inh:4,exh:4,br:4,hold:30,tot:7},
+  {n:'Solo respiración lenta',inh:4,exh:6,br:4,hold:0,tot:7}
+];
+let cfg={...PRESETS[0],snd:true,mode:'full'};
+const MNOTE={full:'Inspiras, retienes con los pulmones llenos y sueltas el aire por la boca.',
+  empty:'Sueltas el aire de forma natural, sin vaciar a la fuerza, y retienes. Es más intensa: empieza con apneas de 10–15 s.'};
+try{const s=JSON.parse(localStorage.getItem('apnea-cfg')||'null');if(s)cfg={...cfg,...s}}catch(e){}
+
+const LABEL={in:'Inspira por la nariz',hold:'Retén · pulmones llenos',holdE:'Retén · pulmones vacíos',out:'Espira despacio',mouth:'Suelta el aire por la boca',pre:'Suelta el aire por la boca, sin forzar'};
+let seq=[],T=0,cycles=0,cycLen=0;
+function build(){
+  const one=[];
+  for(let b=1;b<=cfg.br;b++){
+    one.push({k:'in',d:cfg.inh,b});
+    if(b===cfg.br&&cfg.hold>0&&cfg.mode==='empty'){one.push({k:'out',d:cfg.exh,b,pre:true});one.push({k:'hold',d:cfg.hold,b,empty:true})}
+    else if(b===cfg.br&&cfg.hold>0){one.push({k:'hold',d:cfg.hold,b});one.push({k:'out',d:cfg.exh,b,mouth:true})}
+    else one.push({k:'out',d:cfg.exh,b});
+  }
+  cycLen=one.reduce((a,p)=>a+p.d,0);
+  cycles=Math.max(1,Math.round(cfg.tot*60/cycLen));
+  seq=[];let t=0;
+  for(let c=1;c<=cycles;c++)for(const p of one){seq.push({...p,c,s:t});t+=p.d}
+  T=t;
+}
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+function readForm(){
+  const v=(id,lo,hi,d)=>{const x=parseInt($(id).value,10);return isNaN(x)?d:Math.min(hi,Math.max(lo,x))};
+  cfg={inh:v('inh',2,10,4),exh:v('exh',2,12,6),br:v('br',1,10,4),hold:v('hold',0,60,15),tot:v('tot',1,30,7),snd:$('snd').checked,mode:cfg.mode};
+  save();refresh();
+}
+function fillForm(){$('inh').value=cfg.inh;$('exh').value=cfg.exh;$('br').value=cfg.br;$('hold').value=cfg.hold;$('tot').value=cfg.tot;$('snd').checked=cfg.snd}
+function save(){try{localStorage.setItem('apnea-cfg',JSON.stringify(cfg))}catch(e){}}
+function renderPresets(){
+  $('presets').innerHTML=PRESETS.map((p,i)=>{
+    const on=p.inh===cfg.inh&&p.exh===cfg.exh&&p.br===cfg.br&&p.hold===cfg.hold&&p.tot===cfg.tot;
+    return `<button type="button" data-i="${i}" aria-pressed="${on}">${p.n}</button>`}).join('');
+}
+function refresh(){
+  build();stop(true);renderPresets();
+  for(const b of $('mode').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===cfg.mode);
+  $('mnote').textContent=cfg.hold>0?MNOTE[cfg.mode]:'Sin apnea: solo respiración lenta.';
+  const h=cfg.hold>0?`, apnea de ${cfg.hold} s con pulmones ${cfg.mode==='empty'?'vacíos':'llenos'}`:', sin apnea';
+  $('sum').textContent=`Ciclo de ${fmt(cycLen)}: ${cfg.br} respiraciones (${cfg.inh} s + ${cfg.exh} s)${h}. ${cycles} ciclos ≈ ${fmt(T)}.`;
+  const pre=PRESETS.find(p=>p.inh===cfg.inh&&p.exh===cfg.exh&&p.br===cfg.br&&p.hold===cfg.hold&&p.tot===cfg.tot);
+  $('sub').textContent=(pre?pre.n:'Personalizado')+' · '+fmt(T)+' min'+(cfg.hold>0?(cfg.mode==='empty'?' · pulmones vacíos':' · pulmones llenos'):'');
+}
+
+/* sonido */
+let ac=null;
+function tone(f){
+  if(!cfg.snd)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.9);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1);
+  }catch(e){}
+}
+const FREQ={in:523,hold:392,out:349};
+
+/* motor */
+let running=false,acc=0,t0=0,raf=0,last=-1,lock=null;
+const ease=x=>.5-.5*Math.cos(Math.PI*x);
+const LO=.55,HI=1,RING=295.3;
+function frame(){
+  const el=acc+(running?(performance.now()-t0)/1000:0);
+  if(el>=T){finish();return}
+  let i=last<0?0:last;while(i<seq.length-1&&seq[i+1].s<=el)i++;
+  const p=seq[i],x=(el-p.s)/p.d;
+  if(i!==last){last=i;tone(FREQ[p.k]);
+    $('ph').textContent=p.pre?LABEL.pre:p.mouth?LABEL.mouth:p.empty?LABEL.holdE:LABEL[p.k];
+    $('orb').classList.toggle('hold',p.k==='hold');
+    $('cyc').textContent=`Ciclo ${p.c} de ${cycles} · respiración ${p.b}/${cfg.br}`;}
+  const sc=p.k==='in'?LO+(HI-LO)*ease(x):p.k==='hold'?(p.empty?LO:HI):HI-(HI-LO)*ease(x);
+  $('orb').style.transform=`scale(${sc.toFixed(4)})`;
+  $('ring').style.strokeDashoffset=p.k==='hold'?(RING*x).toFixed(1):RING;
+  $('num').textContent=Math.ceil(p.d-(el-p.s)-1e-6);
+  $('clock').textContent=fmt(el)+' / '+fmt(T);
+  $('prog').style.width=(el/T*100).toFixed(2)+'%';
+  if(running)raf=requestAnimationFrame(frame);
+}
+async function wake(on){
+  try{if(on&&'wakeLock' in navigator)lock=await navigator.wakeLock.request('screen');else if(lock){lock.release();lock=null}}catch(e){}
+}
+function start(){
+  if(acc>=T)acc=0;
+  running=true;t0=performance.now();$('stage').classList.remove('idle');
+  $('go').textContent='Pausa';wake(true);
+  if(cfg.snd){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+  raf=requestAnimationFrame(frame);
+}
+function pause(){
+  if(!running)return;acc+=(performance.now()-t0)/1000;running=false;cancelAnimationFrame(raf);
+  $('go').textContent='Seguir';$('ph').textContent='En pausa';wake(false);
+}
+function stop(full){
+  running=false;cancelAnimationFrame(raf);acc=0;last=-1;wake(false);
+  $('stage').classList.add('idle');$('orb').classList.remove('hold');
+  $('orb').style.transform=`scale(${LO})`;$('ring').style.strokeDashoffset=RING;
+  $('ph').textContent='Pulsa empezar';$('num').textContent='';$('go').textContent='Empezar';
+  $('cyc').textContent=`Ciclo 0 de ${cycles}`;$('clock').textContent='0:00 / '+fmt(T);$('prog').style.width='0';
+}
+function finish(){
+  running=false;cancelAnimationFrame(raf);acc=T;wake(false);tone(262);
+  $('stage').classList.add('idle');$('orb').classList.remove('hold');$('orb').style.transform=`scale(${LO})`;
+  $('ring').style.strokeDashoffset=RING;
+  $('ph').textContent='Hecho. Respira normal un momento';$('num').textContent='';
+  $('go').textContent='Repetir';$('clock').textContent=fmt(T)+' / '+fmt(T);$('prog').style.width='100%';
+}
+
+$('go').addEventListener('click',()=>running?pause():start());
+$('reset').addEventListener('click',()=>stop(true));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  cfg={...PRESETS[+b.dataset.i],snd:cfg.snd,mode:cfg.mode};fillForm();save();refresh()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.m===cfg.mode)return;
+  cfg={...cfg,mode:b.dataset.m};save();refresh()});
+for(const id of ['inh','exh','br','hold','tot','snd'])$(id).addEventListener('change',readForm);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running&&!lock)wake(true)});
+
+fillForm();refresh();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
